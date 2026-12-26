@@ -187,15 +187,15 @@ html {
     button, input, textarea, select { font-family: inherit; }
     html { overscroll-behavior: none; }
 
-    h2, h3, h4, span, div, button, .nav-item {
+    html:not([data-reed-shell="web"]) :is(h2, h3, h4, span, div, button, .nav-item) {
         text-shadow: none !important; 
         box-shadow: none !important;  
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
     }
-    /* Beat ID/theme glow+blur so low-end phones skip those paints */
-    html body :is(#exam-countdown, [id], [class], *),
-    html body[data-theme] :is(#exam-countdown, [id], [class], *) {
+    /* Beat ID/theme glow+blur so low-end phones skip those paints (app shell only) */
+    html:not([data-reed-shell="web"]) body :is(#exam-countdown, [id], [class], *),
+    html:not([data-reed-shell="web"]) body[data-theme] :is(#exam-countdown, [id], [class], *) {
         box-shadow: none !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
@@ -3326,12 +3326,7 @@ body.volunteer-role .vol-report-link { display: block !important; }
     flex-shrink: 0;
 }
 
-.ld-glow-bg,
-.ld-logo,
-.ld-logo-fallback,
-.ld-card,
-.ld-card:hover,
-.ld-countdown-wrap {
+html:not([data-reed-shell="web"]) :is(.ld-glow-bg, .ld-logo, .ld-logo-fallback, .ld-card, .ld-card:hover, .ld-countdown-wrap) {
     box-shadow: none !important;
     filter: none !important;
 }
@@ -4232,253 +4227,880 @@ body.volunteer-role .vol-report-link { display: block !important; }
 
 		function paintWebsiteLanding() {
 		    document.documentElement.setAttribute('data-reed-shell', 'web');
+		    var noGlow = document.getElementById('perf-no-glow');
+		    if (noGlow) noGlow.remove();
         document.body.innerHTML = `
     <style>
-        html, body { margin: 0; background: #0B0F19 !important; }
-        .ld-page { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: #0B0F19; color: #fff; min-height: 100vh; overflow-y: auto; overflow-x: hidden; position: relative; }
-        .ld-orb { position: absolute; border-radius: 50%; pointer-events: none; z-index: 0; }
-        .ld-orb-a { width: 720px; height: 720px; top: -260px; left: 50%; margin-left: -360px; background: radial-gradient(circle, rgba(240,185,11,0.22) 0%, rgba(240,185,11,0) 68%); }
-        .ld-orb-b { width: 420px; height: 420px; top: 38%; right: -160px; background: radial-gradient(circle, rgba(22,34,53,0.95) 0%, rgba(11,15,25,0) 70%); }
-        .ld-nav { position: sticky; top: 0; z-index: 80; background: rgba(11,15,25,0.9); border-bottom: 1px solid #1E293B; }
-        .ld-nav-inner { max-width: 1120px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-        .ld-brand { display: flex; align-items: center; gap: 10px; cursor: pointer; background: none; border: none; color: #fff; padding: 0; }
-        .ld-brand img, .ld-brand-mark { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; border: 1px solid rgba(240,185,11,0.35); }
-        .ld-brand-mark { background: #F0B90B; color: #0B0F19; display: none; align-items: center; justify-content: center; font-weight: 800; }
-        .ld-brand b { font-size: 0.95rem; letter-spacing: 0.08em; }
-        .ld-top { display: flex; gap: 4px; padding: 4px; border: 1px solid #1E293B; background: #162235; border-radius: 999px; }
-        .ld-nav-btn { background: transparent; border: none; color: #94A3B8; font-weight: 600; font-size: 0.82rem; padding: 8px 16px; border-radius: 999px; cursor: pointer; }
-        .ld-nav-btn.ld-nav-on { color: #0B0F19; background: #F0B90B; }
-        .ld-nav-cta { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; white-space: nowrap; text-decoration: none; background: #F0B90B; color: #0B0F19; font-weight: 800; font-size: 0.88rem; min-width: 148px; padding: 12px 28px; border-radius: 14px; }
-		        .ld-wrap { max-width: 1120px; margin: 0 auto; padding: 28px 24px 120px; text-align: center; position: relative; z-index: 1; overflow-x: hidden; }
+        html[data-reed-shell="web"],
+        html[data-reed-shell="web"] body {
+            margin: 0;
+            background: #1B273B !important;
+            color: #F1F5F9;
+        }
+        .ld-page {
+            --nm-base: #1B273B;
+            --nm-shadow-d: #0D1420;
+            --nm-shadow-l: #293A56;
+            --nm-deep: #0B0F19;
+            --nm-gold: #F0B90B;
+            --nm-gold-hi: #FCD535;
+            --nm-ink: #F1F5F9;
+            --nm-muted: #9FB0C9;
+            --nm-subtle: #7B8FA9;
+
+            --nm-out-lg: 14px 14px 28px #0D1420, -14px -14px 28px #293A56;
+            --nm-out-sm: 7px 7px 14px #0D1420, -7px -7px 14px #293A56;
+            --nm-out-hover: 10px 10px 20px #0C121D, -10px -10px 20px #2C3F5E;
+            --nm-in-lg: inset 8px 8px 16px #0D1420, inset -8px -8px 16px #293A56;
+            --nm-in-sm: inset 5px 5px 10px #0D1420, inset -5px -5px 10px #293A56;
+            --nm-gold-out: 8px 8px 16px #0D1420, -8px -8px 16px #293A56;
+            --nm-gold-pill: 4px 4px 8px #0D1420, -4px -4px 8px #293A56;
+            --nm-gold-press: inset 5px 5px 10px #B58200, inset -5px -5px 10px #FFE680;
+
+            font-family: 'Inter', 'Noto Sans Myanmar', 'Padauk', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--nm-base);
+            color: var(--nm-ink);
+            min-height: 100vh;
+            overflow-y: auto;
+            overflow-x: clip;
+            position: relative;
+            -webkit-font-smoothing: antialiased;
+        }
+        .ld-page *, .ld-page *::before, .ld-page *::after { box-sizing: border-box; }
+        .ld-page :focus-visible { outline: 2px solid var(--nm-gold-hi); outline-offset: 3px; }
+
+        /* Header */
+        .ld-nav {
+            position: sticky;
+            top: 0;
+            z-index: 80;
+            background: rgba(27, 39, 59, 0.96);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: none;
+            box-shadow: 0 8px 20px rgba(13, 20, 32, 0.65);
+        }
+        .ld-nav-inner {
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 18px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+        .ld-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            width: auto !important;
+            max-width: none !important;
+            flex-shrink: 0;
+            cursor: pointer;
+            background: var(--nm-base);
+            border: none;
+            border-radius: 18px;
+            color: var(--nm-ink);
+            padding: 7px 18px 7px 7px;
+            white-space: nowrap !important;
+            box-shadow: var(--nm-out-sm);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+        }
+        .ld-brand:hover {
+            color: var(--nm-gold-hi);
+            transform: translateY(-1px);
+            box-shadow: var(--nm-out-hover);
+        }
+        .ld-brand:active { transform: translateY(0); box-shadow: var(--nm-in-sm); }
+        .ld-brand img, .ld-brand-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 12px;
+            object-fit: cover;
+            box-shadow: 3px 3px 6px var(--nm-shadow-d), -3px -3px 6px var(--nm-shadow-l);
+        }
+        .ld-brand-mark {
+            background: linear-gradient(145deg, #FCD535, #E2AA06);
+            color: var(--nm-deep);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.95rem;
+        }
+        .ld-brand b { font-size: 0.92rem; letter-spacing: 0.09em; font-weight: 800; }
+
+        /* Recessed segmented navigation track */
+        .ld-top {
+            display: flex;
+            gap: 8px;
+            padding: 8px;
+            border: none;
+            border-radius: 999px;
+            background: var(--nm-base);
+            box-shadow: var(--nm-in-lg);
+        }
+        .ld-nav-btn {
+            width: auto !important;
+            max-width: none !important;
+            white-space: nowrap !important;
+            background: transparent;
+            border: none;
+            color: var(--nm-muted);
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.84rem;
+            padding: 10px 20px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
+        }
+        .ld-nav-btn:hover:not(.ld-nav-on) { color: var(--nm-ink); }
+        .ld-nav-btn.ld-nav-on {
+            background: linear-gradient(145deg, #FCD535, #E2AA06);
+            color: var(--nm-deep);
+            font-weight: 800;
+            box-shadow: var(--nm-gold-pill);
+        }
+
+        /* Soft Gold Cushion Header CTA */
+        .ld-nav-cta {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            white-space: nowrap;
+            text-decoration: none;
+            background: linear-gradient(145deg, #FCD535, #E2AA06);
+            color: var(--nm-deep);
+            font-weight: 800;
+            font-size: 0.88rem;
+            min-width: 158px;
+            padding: 13px 26px;
+            border: none;
+            border-radius: 999px;
+            box-shadow: var(--nm-gold-out);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .ld-nav-cta:hover { transform: translateY(-2px); box-shadow: var(--nm-out-hover); }
+        .ld-nav-cta:active { transform: translateY(0); box-shadow: var(--nm-gold-press); }
+
+        /* Layout shell */
+        .ld-wrap {
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 48px 36px 164px;
+            position: relative;
+            z-index: 1;
+        }
         .ld-panel { display: none; text-align: left; }
-        .ld-panel.ld-panel-on { display: block; animation: fadeInUp 0.45s ease-out; }
-				
-        @keyframes fadeInUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
-        @keyframes ldPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.7); } }
-        @keyframes ldFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-        @keyframes ldOrb { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
-        .ld-orb-a { animation: ldOrb 8s ease-in-out infinite; }
-        .ld-kicker i { animation: ldPulse 1.6s ease-in-out infinite; }
-        .ld-nav-btn, .ld-nav-cta, .ld-btn, .ld-plan-cta, .ld-term button, .ld-kind button, .ld-grade, .ld-tab, .ld-sub, .ld-plan, .ld-cd-box, .ld-float {
-            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        .ld-panel.ld-panel-on { display: block; animation: ldPanelIn 0.38s cubic-bezier(0.16, 1, 0.3, 1); }
+
+        @keyframes ldPanelIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes ldPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.76); } }
+
+        /* Home Panel: 2-column hero + tactile preview on desktop */
+        .ld-home-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+            align-items: center;
         }
-        .ld-nav-btn:hover:not(.ld-nav-on) { color: #fff; background: rgba(240,185,11,0.14); }
-        .ld-nav-cta:hover, .ld-btn-primary:hover, .ld-plan-cta:hover {
-            transform: translateY(-3px);
-            background: #FCD535;
-            box-shadow: 0 12px 28px rgba(240,185,11,0.32);
+        .ld-home-copy { text-align: center; }
+        .ld-hero { max-width: 600px; margin: 0 auto; }
+        .ld-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 20px;
+            border: none;
+            border-radius: 999px;
+            background: var(--nm-base);
+            box-shadow: var(--nm-in-sm);
+            color: var(--nm-gold-hi);
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            margin-bottom: 24px;
         }
-        .ld-plan-try .ld-plan-cta:hover {
-            background: #FDE68A;
-            box-shadow: 0 12px 28px rgba(251,191,36,0.32);
+        .ld-kicker i {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--nm-gold-hi);
+            box-shadow: 0 0 10px rgba(252, 213, 53, 0.75);
+            display: inline-block;
+            animation: ldPulse 1.8s ease-in-out infinite;
         }
-        .ld-plan-try:hover { border-color: #FBBF24; box-shadow: 0 16px 40px rgba(251,191,36,0.18); }
-        .ld-plan-popular:hover { border-color: #FCD535; box-shadow: 0 16px 40px rgba(240,185,11,0.22); }
+        .ld-hero h1 {
+            font-size: clamp(2.25rem, 5vw, 3.85rem);
+            margin: 0 0 18px;
+            letter-spacing: -0.04em;
+            line-height: 1.08;
+            color: var(--nm-ink);
+            font-weight: 700;
+        }
+        .ld-hero h1 em { font-style: normal; color: var(--nm-gold-hi); }
+        .ld-hero p {
+            color: var(--nm-muted);
+            font-size: 1.03rem;
+            margin: 0 auto 30px;
+            line-height: 1.65;
+            max-width: 34rem;
+        }
+        .ld-hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 34px;
+        }
+        .ld-hero-actions a {
+            width: auto;
+            min-width: 162px;
+            padding: 15px 26px;
+            border-radius: 999px;
+            font-size: 0.92rem;
+        }
+
+        /* Shared Buttons */
+        .ld-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 15px 24px;
+            border: none;
+            border-radius: 999px;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.96rem;
+            text-decoration: none;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+        }
+        .ld-btn-primary {
+            background: linear-gradient(145deg, #FCD535, #E2AA06);
+            color: var(--nm-deep);
+            font-weight: 800;
+            box-shadow: var(--nm-gold-out);
+        }
+        .ld-btn-primary:hover { transform: translateY(-2px); box-shadow: var(--nm-out-hover); }
+        .ld-btn-primary:active { transform: translateY(0); box-shadow: var(--nm-gold-press); }
+        .ld-btn-secondary {
+            background: var(--nm-base);
+            color: var(--nm-gold-hi);
+            box-shadow: var(--nm-out-sm);
+        }
         .ld-btn-secondary:hover {
-            transform: translateY(-3px);
-            background: rgba(240,185,11,0.12);
-            box-shadow: 0 10px 24px rgba(240,185,11,0.16);
+            transform: translateY(-2px);
+            color: #FFF099;
+            box-shadow: var(--nm-out-hover);
         }
-        .ld-term button:hover:not(.ld-term-on) { color: #fff; border-color: #F0B90B; }
-        .ld-term button.ld-term-exam:hover:not(.ld-term-on) { color: #FDE68A; border-color: #FBBF24; }
-        .ld-plan:hover { transform: translateY(-6px); border-color: #F0B90B; box-shadow: 0 16px 40px rgba(0,0,0,0.35); }
-        .ld-grade:hover, .ld-tab:hover, .ld-sub:hover { transform: translateY(-4px); border-color: #F0B90B; }
-        .ld-cd-box:hover { border-color: #F0B90B; transform: translateY(-2px); }
-        .ld-float:hover { border-color: #F0B90B; transform: translateY(-3px); }
-        .ld-brand:hover { color: #F0B90B; }
-                .reveal { opacity:0; transform:translateY(24px); transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
-        .reveal.active { opacity:1; transform:translateY(0); }
-        
-        .ld-glow-bg { display: none; }
-        
-        .ld-logo { width: 56px; height: 56px; border-radius: 16px; margin: 0 auto 18px; object-fit: cover; border: 1px solid rgba(240,185,11,0.35); }
-        .ld-logo-fallback { width: 56px; height: 56px; border-radius: 16px; margin: 0 auto 18px; background: #F0B90B; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 800; color: #0B0F19; }
-        
-        .ld-kicker { display: inline-flex; align-items: center; gap: 8px; color: #F0B90B; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 16px; }
-        .ld-kicker i { width: 7px; height: 7px; border-radius: 50%; background: #F0B90B; display: inline-block; }
-        .ld-hero { animation: fadeInUp 0.8s ease-out; position: relative; z-index: 1; max-width: 820px; margin: 0 auto 16px; }
-        .ld-hero h1 { font-size: clamp(2.2rem, 6vw, 4.2rem); margin: 0 0 16px; letter-spacing: -0.045em; line-height: 1.05; color: #fff; font-weight: 700; }
-        .ld-hero h1 em { font-style: normal; color: #F0B90B; }
-		.ld-hero p { color: #94A3B8; font-size: 1.05rem; margin: 0 auto 28px; line-height: 1.65; max-width: 34rem; }
-        .ld-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 16px; }
-        .ld-hero-actions a { width: auto; min-width: 180px; padding: 14px 22px; border-radius: 999px; font-size: 0.92rem; }
-        
-        .ld-stage { position: relative; margin: 12px auto 0; max-width: 760px; }
-        .ld-stage-glow { position: absolute; inset: 8% 8% auto; height: 70%; background: radial-gradient(ellipse at center, rgba(240,185,11,0.18), transparent 70%); pointer-events: none; }
-        .ld-types { display: flex; flex-direction: column; gap: 10px; position: relative; z-index: 1; }
-        .ld-kind { display: flex; flex-wrap: nowrap; gap: 4px; padding: 4px; margin: 0 auto 12px; width: 100%; box-sizing: border-box; border: 1px solid #1E293B; background: #0B0F19; border-radius: 999px; }
-        .ld-kind button { flex: 1 1 0; min-width: 0; background: transparent; border: none; color: #94A3B8; border-radius: 999px; padding: 8px 4px; font-weight: 700; font-size: 0.78rem; cursor: pointer; white-space: nowrap; }
-        .ld-kind button.ld-kind-on { background: #F0B90B; color: #0B0F19; }
-        .ld-kind button:hover:not(.ld-kind-on) { color: #fff; background: rgba(240,185,11,0.14); }
-        .ld-device { position: relative; background: #162235; border: 1px solid #334155; border-radius: 20px; padding: 12px 14px 12px; text-align: left; box-shadow: 0 16px 48px rgba(0,0,0,0.35); }
-        .ld-device-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; color: #94A3B8; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; }
-        .ld-device-dots { display: flex; gap: 6px; }
-        .ld-device-dots span { width: 8px; height: 8px; border-radius: 50%; background: #334155; }
-        .ld-device-dots span:first-child { background: #F0B90B; }
-        .ld-week { display: grid; grid-template-columns: 54px repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
-        .ld-week b, .ld-week i { display: block; text-align: center; font-style: normal; font-size: 0.65rem; color: #64748B; padding: 4px 0; }
-        .ld-cell { height: 28px; border-radius: 6px; background: #0B0F19; border: 1px solid #1E293B; }
-        .ld-cell.s { background: #245C43; border-color: #245C43; }
-        .ld-cell.t { background: rgba(240,185,11,0.22); border-color: rgba(240,185,11,0.35); }
-        .ld-cell.r { background: #0B0F19; }
-        .ld-float { position: absolute; background: #162235; border: 1px solid #334155; border-radius: 14px; padding: 12px 14px; font-size: 0.78rem; color: #E2E8F0; box-shadow: 0 12px 40px rgba(0,0,0,0.35); z-index: 2; }
-        .ld-float b { display: block; color: #F0B90B; font-size: 0.72rem; margin-bottom: 2px; }
-        .ld-float-l { left: -8px; top: 22%; }
-        .ld-float-r { right: -8px; bottom: 18%; }
-        .ld-qstack { display: block; }
-        .ld-qrow { background: #0B0F19; border: 1px solid #1E293B; border-radius: 12px; padding: 10px 12px; text-align: left; }
-        .ld-qsub { display: block; color: #F0B90B; font-size: 0.65rem; font-weight: 800; letter-spacing: 0.05em; margin-bottom: 4px; }
-        .ld-qstem { color: #fff; font-size: 0.9rem; font-weight: 700; line-height: 1.4; margin: 0 0 8px; min-height: 2.5em; }
-        .ld-quiz-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+        .ld-btn-secondary:active { transform: translateY(0); box-shadow: var(--nm-in-sm); }
+
+        /* Exam Countdown Dock */
+        .ld-countdown-wrap {
+            background: var(--nm-base);
+            border: none;
+            border-radius: 30px;
+            padding: 24px 24px;
+            margin: 0 auto;
+            max-width: 480px;
+            text-align: center;
+            box-shadow: var(--nm-out-lg);
+        }
+        .ld-countdown-label {
+            color: var(--nm-muted);
+            font-size: 0.78rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            letter-spacing: 0.04em;
+        }
+        .ld-countdown {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+        }
+        .ld-cd-box {
+            background: var(--nm-base);
+            border: none;
+            border-radius: 18px;
+            padding: 14px 6px;
+            text-align: center;
+            box-shadow: var(--nm-in-sm);
+        }
+        .ld-cd-val {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--nm-gold-hi);
+            font-variant-numeric: tabular-nums;
+            line-height: 1.2;
+        }
+        .ld-cd-lbl {
+            font-size: 0.68rem;
+            color: var(--nm-muted);
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        /* Pure Neumorphic Quiz Preview Slab */
+        .ld-stage {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .ld-device {
+            position: relative;
+            background: var(--nm-base);
+            border: none;
+            border-radius: 34px;
+            padding: 28px;
+            text-align: left;
+            box-shadow: var(--nm-out-lg);
+        }
+        .ld-device-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 0 4px;
+            color: var(--nm-muted);
+            font-size: 0.74rem;
+            font-weight: 600;
+        }
+        .ld-device-dots { display: flex; gap: 10px; align-items: center; }
+        .ld-device-dots span {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: var(--nm-base);
+            box-shadow: inset 2px 2px 4px var(--nm-shadow-d), inset -2px -2px 4px var(--nm-shadow-l);
+        }
+        .ld-device-dots span:first-child {
+            background: linear-gradient(145deg, #FCD535, #E2AA06);
+            box-shadow: 0 0 8px rgba(252, 213, 53, 0.7);
+        }
+
+        /* Recessed quiz mode selector track */
+        .ld-kind {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 8px;
+            padding: 8px;
+            margin: 0 auto 22px;
+            width: 100%;
+            border: none;
+            border-radius: 999px;
+            background: var(--nm-base);
+            box-shadow: var(--nm-in-lg);
+        }
+        .ld-kind button {
+            flex: 1 1 0;
+            min-width: 0;
+            background: transparent;
+            border: none;
+            color: var(--nm-muted);
+            font-family: inherit;
+            border-radius: 999px;
+            padding: 10px 6px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
+        }
+        .ld-kind button:hover:not(.ld-kind-on) { color: var(--nm-ink); }
+        .ld-kind button.ld-kind-on {
+            background: linear-gradient(145deg, #FCD535, #E2AA06);
+            color: var(--nm-deep);
+            box-shadow: var(--nm-gold-pill);
+        }
+
+        /* Recessed quiz chamber */
+        .ld-qstack { display: block; min-height: 280px; }
+        .ld-qrow {
+            background: var(--nm-base);
+            border: none;
+            border-radius: 26px;
+            padding: 24px;
+            min-height: 280px;
+            text-align: left;
+            box-shadow: var(--nm-in-lg);
+        }
+        .ld-qsub {
+            display: inline-block;
+            color: var(--nm-gold-hi);
+            font-size: 0.72rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+            padding: 6px 14px;
+            border: none;
+            border-radius: 999px;
+            background: var(--nm-base);
+            box-shadow: var(--nm-out-sm);
+        }
+        .ld-qstem {
+            color: var(--nm-ink);
+            font-size: 0.96rem;
+            font-weight: 600;
+            line-height: 1.5;
+            margin: 0 0 20px;
+            min-height: 3em;
+        }
+        .ld-quiz-opts { display: flex; flex-wrap: wrap; gap: 16px; }
         .ld-quiz-opts.col { flex-direction: column; flex-wrap: nowrap; }
         .ld-quiz-opts.tf { flex-wrap: nowrap; }
-        .ld-opt { display: block; width: 100%; text-align: left; background: #162235; border: 1px solid #334155; color: #E2E8F0; border-radius: 10px; padding: 8px 10px; font-size: 0.8rem; font-weight: 600; box-sizing: border-box; }
-        .ld-quiz-opts.tf .ld-opt { flex: 1; width: auto; text-align: center; }
-        .ld-opt.pick { border-color: #F0B90B; color: #F0B90B; box-shadow: 0 0 0 1px #F0B90B; }
-        .ld-opt.ok { border-color: #22C55E; background: rgba(34,197,94,0.14); color: #86EFAC; }
-        .ld-blank { display: block; width: 100%; min-height: 40px; text-align: left; background: #162235; border: 1px dashed #334155; color: #64748B; border-radius: 10px; padding: 8px 10px; font-size: 0.85rem; font-weight: 700; box-sizing: border-box; }
-        .ld-blank.ok { border-style: solid; border-color: #22C55E; background: rgba(34,197,94,0.14); color: #86EFAC; }
-        .ld-quiz-meta { margin-top: 8px; color: #64748B; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; }
-        
- .ld-statbar { display: flex; justify-content: center; gap: 12px; flex-wrap: nowrap; margin-bottom: 24px; animation: fadeInUp 0.8s ease-out 0.1s both; }
-.ld-stat-item { text-align: center; flex: 1; min-width: 0; }
-.ld-stat-num { font-size: 1.2rem; font-weight: 800; color: #F0B90B; font-family: monospace; }
-.ld-stat-label { font-size: 0.6rem; color: #64748B; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
-.ld-stat-div { width: 1px; background: #1E293B; flex-shrink: 0; align-self: stretch; margin: 4px 0; }
-        
-                .ld-section { margin-bottom: 36px; text-align: left; }
-        .ld-section h2 { color: #fff; font-size: clamp(1.4rem, 3vw, 1.8rem); margin-bottom: 8px; text-align: center; letter-spacing: -0.03em; }
-        .ld-section h2 + .ld-note { margin-bottom: 20px; }
-        .ld-grade { background: #162235; border: 1px solid #334155; border-radius: 18px; padding: 22px 14px; text-align: center; }
-        .ld-tab { display: flex; gap: 12px; align-items: flex-start; background: #162235; border: 1px solid #334155; border-radius: 18px; padding: 16px; }
-        .ld-note { color: #94A3B8; font-size: 0.92rem; line-height: 1.6; text-align: center; margin: 0 auto 12px; max-width: 36rem; }
-        .ld-plan { background: #162235; border: 1px solid #334155; border-radius: 22px; padding: 26px 22px 20px; text-align: left; }
-        .ld-plan-cta { border-radius: 999px; }
-                .ld-countdown-wrap { background: #162235; border: 1px solid #334155; border-radius: 20px; padding: 14px; margin: 0 auto 16px; text-align: center; max-width: 520px; }
-                .ld-cta { position: fixed; bottom: 0; left: 0; width: 100%; background: #0B0F19; border-top: 1px solid #1E293B; padding: 12px 16px 20px; display: flex; flex-direction: column; gap: 8px; z-index: 100; box-sizing: border-box; }
-		.ld-btn { display: block; width: 100%; padding: 16px; border-radius: 14px; font-weight: 700; font-size: 1rem; text-decoration: none; text-align: center; border: none; cursor: pointer; box-sizing: border-box; }
-        .ld-btn-primary { background: #F0B90B; color: #0B0F19; }
-        .ld-btn-secondary { background: transparent; color: #F0B90B; border: 1px solid #F0B90B; }
-        .ld-footer { text-align: center; color: #64748B; font-size: 0.8rem; margin-top: 36px; padding-bottom: 12px; }
-        .ld-footer a { color: #F0B90B; text-decoration: none; }
-        .ld-bento { display: grid; gap: 12px; }
-        @media (min-width: 840px) {
-            .ld-nav-cta { display: inline-flex; }
-            .ld-cta { display: none; }
-            .ld-wrap { padding-bottom: 64px; }
-            .ld-float-l { left: -48px; }
-            .ld-float-r { right: -48px; }
-            .ld-bento { grid-template-columns: 1.1fr 0.9fr; }
-            .ld-steps { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; background: transparent; border: none; padding: 0; }
-            .ld-step { background: #162235; border: 1px solid #334155; border-radius: 18px; padding: 20px; margin: 0; align-items: flex-start; }
+
+        /* Pure extruded keycap quiz options */
+        .ld-opt {
+            display: block;
+            width: 100%;
+            text-align: left;
+            background: var(--nm-base);
+            border: none;
+            color: #E2E8F0;
+            font-family: inherit;
+            border-radius: 16px;
+            padding: 13px 16px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: var(--nm-out-sm);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
         }
-        @media (max-width: 700px) {
-            .ld-nav-inner { flex-wrap: wrap; justify-content: center; padding: 12px 14px; }
-            .ld-float { display: none; }
-            .ld-week { grid-template-columns: 40px repeat(5, 1fr); }
+        .ld-quiz-opts.tf .ld-opt { flex: 1; width: auto; text-align: center; padding: 15px 10px; }
+        .ld-opt.pick {
+            background: var(--nm-base);
+            border: none;
+            color: var(--nm-gold-hi);
+            box-shadow: var(--nm-in-sm);
         }
-        .ld-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-                .ld-card { background: #162235; border: 1px solid #334155; border-radius: 16px; padding: 16px 12px; text-align: center; }
-               .ld-card-icon { font-size: 1.6rem; margin-bottom: 8px; display: block; }
-			   .ld-card-title { font-weight: 700; font-size: 0.95rem; color: #fff; margin-bottom: 4px; }
-        .ld-card-desc { font-size: 0.8rem; color: #94A3B8; line-height: 1.4; }
-        .ld-grades { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-        .ld-grade { background: #162235; border: 1px solid #334155; border-radius: 14px; padding: 14px 8px; text-align: center; }
-        .ld-grade b { display: block; color: #F0B90B; font-size: 1rem; }
-        .ld-grade span { display: block; color: #94A3B8; font-size: 0.72rem; margin-top: 6px; line-height: 1.35; }
-        .ld-tabs { display: flex; flex-direction: column; gap: 8px; }
-        .ld-tab { display: flex; gap: 12px; align-items: flex-start; background: #162235; border: 1px solid #334155; border-radius: 14px; padding: 12px; }
-        .ld-tab-ico { font-size: 1.15rem; width: 28px; text-align: center; flex-shrink: 0; }
-        .ld-tab b { display: block; color: #fff; font-size: 0.92rem; margin-bottom: 2px; }
-        .ld-tab span { color: #94A3B8; font-size: 0.78rem; line-height: 1.4; }
-        .ld-steam { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .ld-note { color: #94A3B8; font-size: 0.82rem; line-height: 1.5; text-align: center; margin: 0 0 12px; }
-        .ld-price-tester { background: #162235; border: 1px solid #334155; border-radius: 16px; padding: 16px 14px; margin-bottom: 12px; text-align: center; }
-        .ld-price-kicker { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: #94A3B8; margin-bottom: 6px; }
-        .ld-price-name { font-weight: 800; font-size: 1.05rem; color: #fff; margin: 0 0 4px; }
-        .ld-price-amt { font-size: 1.55rem; font-weight: 800; color: #F0B90B; font-family: monospace; margin: 8px 0 4px; }
-        .ld-price-meta { color: #94A3B8; font-size: 0.78rem; line-height: 1.4; }
-        .ld-price-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .ld-price-card { background: #162235; border: 1px solid #334155; border-radius: 16px; padding: 14px 10px; text-align: center; }
-        .ld-price-card.ld-price-best { border-color: #F0B90B; }
-        .ld-price-card h3 { margin: 0 0 10px; font-size: 0.88rem; color: #fff; }
-        .ld-price-tag { display: inline-block; font-size: 0.62rem; font-weight: 800; color: #0B0F19; background: #F0B90B; border-radius: 999px; padding: 2px 8px; margin-bottom: 8px; }
-        .ld-price-row { margin: 0 0 10px; }
-        .ld-price-row:last-child { margin-bottom: 0; }
-        .ld-price-row b { display: block; color: #F0B90B; font-size: 1.12rem; font-family: monospace; }
-        .ld-price-row span { display: block; color: #94A3B8; font-size: 0.72rem; margin-top: 3px; line-height: 1.35; }
-        .ld-term { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 640px; margin: 0 auto 16px; }
-        .ld-term button { width: 100%; min-width: 0; background: #162235; border: 1px solid #334155; color: #94A3B8; border-radius: 999px; padding: 8px 10px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
-        .ld-term button.ld-term-on { background: #F0B90B; color: #0B0F19; border-color: #F0B90B; }
-        .ld-term button.ld-term-exam { border-color: #FBBF24; color: #FBBF24; }
-        .ld-term button.ld-term-exam.ld-term-on { background: #FBBF24; color: #0B0F19; border-color: #FBBF24; }
-        @media (max-width: 700px) {
-            .ld-term { grid-template-columns: 1fr 1fr; }
+        .ld-opt.ok {
+            background: #172E2C;
+            border: none;
+            color: #86EFAC;
+            box-shadow: inset 5px 5px 10px #0B1716, inset -5px -5px 10px #234542;
         }
-        .ld-plans { display: flex; flex-direction: column; gap: 14px; max-width: 560px; margin: 0 auto; }
-        .ld-plan { background: #162235; border: 1px solid #334155; border-radius: 22px; padding: 26px 22px 20px; text-align: left; }
-        .ld-plan-try { border-color: #FBBF24; background: linear-gradient(180deg, rgba(251,191,36,0.16) 0%, #162235 44%); }
-        .ld-plan-popular { border-color: #F0B90B; background: linear-gradient(180deg, rgba(240,185,11,0.16) 0%, #162235 40%); }
-        .ld-plan-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
-        .ld-plan-badge { background: #334155; color: #E2E8F0; font-size: 0.65rem; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; padding: 4px 10px; border-radius: 6px; }
-        .ld-plan-try .ld-plan-badge { background: #FBBF24; color: #0B0F19; }
-        .ld-plan-popular .ld-plan-badge { background: #F0B90B; color: #0B0F19; }
-        .ld-plan-popular-tag { background: #F0B90B; color: #0B0F19; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; padding: 4px 8px; border-radius: 6px; }
-        .ld-plan-try-tag { background: #FBBF24; color: #0B0F19; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; padding: 4px 8px; border-radius: 6px; }
-        .ld-plan-hook { color: #94A3B8; font-size: 0.78rem; font-weight: 700; margin: 0 0 10px; }
-        .ld-plan-try .ld-plan-hook { color: #FBBF24; }
-        .ld-plan-popular .ld-plan-hook { color: #F0B90B; }
-        .ld-plan-price { display: block; font-size: 2.15rem; font-weight: 800; color: #fff; letter-spacing: -0.5px; line-height: 1.4; margin: 0; }
-        .ld-plan-try .ld-plan-price { color: #FBBF24; }
-        .ld-plan-popular .ld-plan-price { color: #F0B90B; }
-        .ld-plan-price small { font-size: 0.95rem; font-weight: 600; color: #94A3B8; margin-left: 4px; }
-        .ld-plan-bill { display: block; color: #94A3B8; font-size: 0.82rem; margin: 16px 0 12px; }
-        .ld-plan-desc { color: #E2E8F0; font-size: 0.88rem; line-height: 1.5; margin: 0 0 16px; }
-        .ld-plan-cta { display: block; width: 100%; padding: 14px; border-radius: 999px; background: #F0B90B; color: #0B0F19; font-weight: 800; text-align: center; text-decoration: none; box-sizing: border-box; margin-bottom: 0; }
-        .ld-plan-try .ld-plan-cta { background: #FBBF24; color: #0B0F19; }
-        .ld-plan-sec { font-size: 0.68rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #64748B; margin: 0 0 4px; }
-        .ld-plan-feat { list-style: none; padding: 0; margin: 0 0 16px; }
-        .ld-plan-feat li { color: #fff; font-size: 0.84rem; line-height: 1.4; padding: 7px 0; border-top: 1px solid #1E293B; }
-        .ld-plan-feat li:first-child { border-top: 0; padding-top: 0; }
-        .ld-plan-ai { color: #F0B90B !important; font-weight: 800; }
-        .ld-plan-try .ld-plan-ai { color: #FBBF24 !important; }
-        
-        .ld-subjects { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-        .ld-sub { background: linear-gradient(90deg, #162235, #0F172A); border-left: 3px solid #F0B90B; padding: 16px; border-radius: 12px; font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; gap: 10px; transition: all 0.2s ease; border: 1px solid rgba(30,41,59,0.6); border-left-width: 3px; }
-        .ld-sub:hover { transform: translateX(4px); border-color: rgba(240,185,11,0.4); background: linear-gradient(90deg, #162235, #1E293B); }
-        .ld-sub-ico { width: 28px; height: 28px; }
-        
-        .ld-steps { background: linear-gradient(145deg, #0F172A, #162235); border-radius: 16px; padding: 20px; border: 1px solid #334155; }
-        .ld-step { display: flex; align-items: center; gap: 15px; margin-bottom: 16px; }
-        .ld-step:last-child { margin-bottom: 0; }
-        .ld-step-num { background: #F0B90B; color: #000; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; }
-        .ld-step-text { color: #CBD5E1; font-size: 0.95rem; }
-        .ld-step-text b { color: #fff; display: block; margin-bottom: 2px; }
-        
-        .ld-countdown { display: flex; justify-content: center; gap: 12px; }
-        .ld-cd-box { background: #0B0F19; border: 1px solid #334155; border-radius: 10px; padding: 10px 6px; text-align: center; min-width: 44px; flex: 1; }
-.ld-cd-val { font-size: 1.2rem; font-weight: 800; color: #F0B90B; font-family: monospace; }
-.ld-cd-lbl { font-size: 0.65rem; color: #94A3B8; text-transform: uppercase; margin-top: 4px; letter-spacing: 1px; }
-        .ld-countdown-label { color: #94A3B8; font-size: 0.78rem; font-weight: 600; margin-bottom: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
-        .ld-grade-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: 480px; margin: 0 auto 14px; }
-        .ld-grade-btn { width: 100%; background: #162235; border: 1px solid #334155; color: #94A3B8; border-radius: 999px; padding: 8px 10px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
-        .ld-grade-btn.ld-grade-on { background: #F0B90B; color: #0B0F19; border-color: #F0B90B; }
-        .ld-grade-btn:hover:not(.ld-grade-on) { color: #fff; border-color: #F0B90B; }
+        .ld-blank {
+            display: block;
+            width: 100%;
+            min-height: 52px;
+            text-align: left;
+            background: var(--nm-base);
+            border: none;
+            color: var(--nm-subtle);
+            border-radius: 16px;
+            padding: 15px 18px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: var(--nm-in-sm);
+            transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .ld-blank.ok {
+            background: #172E2C;
+            border: none;
+            color: #86EFAC;
+            box-shadow: inset 5px 5px 10px #0B1716, inset -5px -5px 10px #234542;
+        }
+
+        /* Section Headings & Body */
+        .ld-section { margin-bottom: 56px; text-align: left; }
+        .ld-section:last-of-type { margin-bottom: 24px; }
+        .ld-section h2, .ld-price-heading {
+            color: var(--nm-ink);
+            font-size: clamp(1.5rem, 3vw, 2rem);
+            font-weight: 700;
+            margin: 0 0 10px;
+            text-align: center;
+            letter-spacing: -0.03em;
+        }
+        .ld-price-heading { color: var(--nm-gold-hi); }
+        .ld-note {
+            color: var(--nm-muted);
+            font-size: 0.93rem;
+            line-height: 1.6;
+            text-align: center;
+            margin: 0 auto 28px;
+            max-width: 36rem;
+        }
+        .ld-note-gold {
+            color: var(--nm-gold-hi);
+            font-weight: 700;
+            margin-top: -16px;
+            margin-bottom: 28px;
+        }
+
+        /* App Panel: Objective Practice Slabs */
+        .ld-tabs { display: grid; grid-template-columns: 1fr; gap: 28px; }
+        .ld-tab {
+            display: flex;
+            gap: 18px;
+            align-items: center;
+            background: var(--nm-base);
+            border: none;
+            border-radius: 28px;
+            padding: 26px;
+            box-shadow: var(--nm-out-lg);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .ld-tab:hover { transform: translateY(-3px); box-shadow: var(--nm-out-hover); }
+        .ld-tab-ico {
+            width: 54px;
+            height: 54px;
+            border: none;
+            border-radius: 18px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--nm-gold-hi);
+            background: var(--nm-base);
+            box-shadow: var(--nm-in-sm);
+        }
+        .ld-tab b { display: block; color: var(--nm-ink); font-size: 1rem; margin-bottom: 4px; }
+        .ld-tab span { color: var(--nm-muted); font-size: 0.86rem; line-height: 1.45; }
+
+        /* App Panel: Grade Pedestals */
+        .ld-grades { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
+        .ld-grade {
+            background: var(--nm-base);
+            border: none;
+            border-radius: 28px;
+            padding: 32px 18px;
+            text-align: center;
+            box-shadow: var(--nm-out-lg);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .ld-grade:hover { transform: translateY(-3px); box-shadow: var(--nm-out-hover); }
+        .ld-grade b { display: block; color: var(--nm-gold-hi); font-size: 1.15rem; font-weight: 800; }
+        .ld-grade span { display: block; color: var(--nm-muted); font-size: 0.82rem; margin-top: 8px; line-height: 1.4; }
+
+        /* App Panel: Subject Pills */
+        .ld-subjects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+        .ld-sub {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px 18px;
+            border: none;
+            border-radius: 22px;
+            background: var(--nm-base);
+            color: var(--nm-ink);
+            font-weight: 700;
+            font-size: 0.94rem;
+            box-shadow: var(--nm-out-sm);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+        }
+        .ld-sub:hover {
+            transform: translateY(-2px);
+            color: var(--nm-gold-hi);
+            box-shadow: var(--nm-out-hover);
+        }
+        .ld-sub-socket {
+            width: 42px;
+            height: 42px;
+            border: none;
+            border-radius: 14px;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--nm-base);
+            box-shadow: var(--nm-in-sm);
+        }
+        .ld-sub-ico { width: 22px; height: 22px; }
+
+        /* Price Panel: Carved Segmented Tracks */
+        .ld-grade-pick,
+        .ld-term {
+            display: grid;
+            gap: 8px;
+            padding: 8px;
+            border: none;
+            border-radius: 999px;
+            background: var(--nm-base);
+            box-shadow: var(--nm-in-lg);
+        }
+        .ld-grade-pick {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            max-width: 460px;
+            margin: 0 auto 20px;
+        }
+        .ld-term {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            max-width: 620px;
+            margin: 0 auto 38px;
+        }
+        .ld-grade-btn,
+        .ld-term button {
+            width: 100%;
+            min-width: 0;
+            background: transparent;
+            border: none;
+            color: var(--nm-muted);
+            font-family: inherit;
+            border-radius: 999px;
+            padding: 11px 10px;
+            font-weight: 700;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
+        }
+        .ld-grade-btn:hover:not(.ld-grade-on),
+        .ld-term button:hover:not(.ld-term-on) { color: var(--nm-ink); }
+        .ld-term button.ld-term-exam:not(.ld-term-on) { color: #FBBF24; }
+        .ld-grade-btn.ld-grade-on,
+        .ld-term button.ld-term-on {
+            background: linear-gradient(145deg, #FCD535, #E2AA06);
+            color: var(--nm-deep);
+            box-shadow: var(--nm-gold-pill);
+        }
+        .ld-term button.ld-term-exam.ld-term-on {
+            background: linear-gradient(145deg, #FFE066, #EAB308);
+            color: var(--nm-deep);
+        }
+
+        /* Signature Neumorphic Plan Slab */
+        .ld-plans { max-width: 560px; margin: 0 auto; }
+        .ld-plan {
+            background: var(--nm-base);
+            border: none;
+            border-radius: 34px;
+            padding: 36px 32px 32px;
+            text-align: left;
+            box-shadow: var(--nm-out-lg);
+        }
+        .ld-plan-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            gap: 8px;
+        }
+        .ld-plan-badge {
+            background: linear-gradient(145deg, #FCD535, #E2AA06);
+            color: var(--nm-deep);
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 7px 14px;
+            border: none;
+            border-radius: 999px;
+            box-shadow: var(--nm-gold-pill);
+        }
+        .ld-plan-popular-tag {
+            background: var(--nm-base);
+            color: var(--nm-gold-hi);
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 7px 14px;
+            border: none;
+            border-radius: 999px;
+            box-shadow: var(--nm-in-sm);
+        }
+        .ld-plan-hook { color: var(--nm-gold-hi); font-size: 0.84rem; font-weight: 700; margin: 0 0 14px; }
+
+        /* Recessed price display well */
+        .ld-plan-well {
+            background: var(--nm-base);
+            border: none;
+            border-radius: 24px;
+            padding: 22px 24px;
+            margin: 0 0 20px;
+            box-shadow: var(--nm-in-lg);
+        }
+        .ld-plan-price {
+            display: block;
+            font-size: 2.35rem;
+            font-weight: 800;
+            color: var(--nm-gold-hi);
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.03em;
+            line-height: 1.15;
+            margin: 0;
+        }
+        .ld-plan-price small { font-size: 1rem; font-weight: 600; color: var(--nm-muted); margin-left: 4px; }
+        .ld-plan-bill { display: block; color: var(--nm-muted); font-size: 0.84rem; margin: 6px 0 0; }
+        .ld-plan-desc { color: #E2E8F0; font-size: 0.9rem; line-height: 1.5; margin: 0 0 20px; }
+        .ld-plan-feat { list-style: none; padding: 0; margin: 0 0 28px; }
+        .ld-plan-feat li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            color: var(--nm-ink);
+            font-size: 0.86rem;
+            line-height: 1.45;
+            padding: 12px 0;
+            border-top: 1px solid #121B2B;
+            box-shadow: inset 0 1px 0 #25354F;
+        }
+        .ld-plan-feat li:first-child { border-top: 0; box-shadow: none; padding-top: 2px; }
+        .ld-plan-feat li:not(:has(.ld-book))::before {
+            content: '';
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle, #FCD535 0 4.5px, #1B273B 5px 100%);
+            box-shadow: var(--nm-in-sm);
+        }
+        .ld-plan-feat .ld-book { margin-top: 1px; }
+        .ld-plan-feat b { color: var(--nm-gold-hi); font-weight: 700; }
+        .ld-plan-ai { color: var(--nm-gold-hi) !important; font-weight: 700; }
+        .ld-plan-cta {
+            display: block;
+            width: 100%;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 999px;
+            background: linear-gradient(145deg, #FCD535, #E2AA06);
+            color: var(--nm-deep);
+            font-weight: 800;
+            font-size: 0.96rem;
+            text-align: center;
+            text-decoration: none;
+            box-shadow: var(--nm-gold-out);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .ld-plan-cta:hover { transform: translateY(-2px); box-shadow: var(--nm-out-hover); }
+        .ld-plan-cta:active { transform: translateY(0); box-shadow: var(--nm-gold-press); }
+        .ld-price-foot { margin-top: 28px; margin-bottom: 0; }
+        .ld-price-foot a { color: var(--nm-gold-hi); text-decoration: none; font-weight: 600; }
+        .ld-price-foot a:hover { text-decoration: underline; }
+
+        /* Start Panel: Sequence Step Slabs */
+        .ld-steps { display: grid; grid-template-columns: 1fr; gap: 28px; }
+        .ld-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 18px;
+            background: var(--nm-base);
+            border: none;
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: var(--nm-out-lg);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .ld-step:hover { transform: translateY(-3px); box-shadow: var(--nm-out-hover); }
+        .ld-step-socket {
+            width: 56px;
+            height: 56px;
+            border: none;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--nm-base);
+            box-shadow: var(--nm-in-sm);
+        }
+        .ld-step-num {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(145deg, #FCD535, #E2AA06);
+            color: var(--nm-deep);
+            font-weight: 800;
+            font-size: 0.94rem;
+            box-shadow: var(--nm-gold-pill);
+        }
+        .ld-step-text { color: #CBD5E1; font-size: 0.92rem; line-height: 1.55; }
+        .ld-step-text b { color: var(--nm-ink); display: block; margin-bottom: 4px; font-size: 1rem; }
+
+        /* Book SVG Icon */
         .ld-book {
-            width: 26px; height: 26px; flex-shrink: 0; display: inline-block;
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+            display: inline-block;
             background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23F0B90B' d='M3.2 5.1C3.2 3.9 4.3 3 5.6 3H12v15.2H6.4c-1.8 0-3.2.7-3.2 1.9V5.1z'/%3E%3Cpath fill='%23FCD535' d='M20.8 5.1C20.8 3.9 19.7 3 18.4 3H12v15.2h5.6c1.8 0 3.2.7 3.2 1.9V5.1z'/%3E%3Cpath fill='%23B45309' d='M11.15 3h1.7v16.2h-1.7z'/%3E%3Cpath fill='%230B0F19' opacity='.22' d='M5.4 6.4h5.2v1.1H5.4zm0 2.4h5.2v1.1H5.4zm8 0h5.2v1.1H13.4zm0-2.4h5.2v1.1H13.4z'/%3E%3C/svg%3E") center / contain no-repeat;
         }
-        .ld-plan-feat li { display: flex; align-items: flex-start; gap: 10px; }
-        .ld-plan-feat .ld-book { margin-top: 1px; }
-        .ld-plan-feat b { color: #FCD535; font-weight: 800; }
+
+        /* Footer */
+        .ld-footer {
+            text-align: center;
+            color: var(--nm-muted);
+            font-size: 0.82rem;
+            margin-top: 56px;
+            padding: 24px 16px 8px;
+            border-top: 1px solid #121B2B;
+            box-shadow: inset 0 1px 0 #25354F;
+        }
+        .ld-footer p { margin: 0; }
+        .ld-footer a { color: var(--nm-gold-hi); text-decoration: none; font-weight: 600; }
+        .ld-footer a:hover { text-decoration: underline; }
+
+        /* Mobile Sticky Dock */
+        .ld-cta {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(27, 39, 59, 0.96);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: none;
+            padding: 14px 16px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            z-index: 100;
+            box-shadow: 0 -8px 20px rgba(13, 20, 32, 0.65);
+        }
+
+        /* Responsive breakpoints */
+        @media (min-width: 700px) {
+            .ld-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .ld-subjects { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+        }
         @media (min-width: 840px) {
-            .ld-cta { display: none !important; }
-            .ld-nav-cta { display: inline-flex !important; min-width: 160px; padding: 12px 32px; }
+            .ld-nav-cta { display: inline-flex; min-width: 162px; padding: 13px 28px; }
+            .ld-cta { display: none; }
+            .ld-wrap { padding-bottom: 80px; }
+            .ld-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+            .ld-step { flex-direction: column; gap: 18px; padding: 32px 28px; }
+        }
+        @media (min-width: 900px) {
+            .ld-home-grid { grid-template-columns: 1.05fr 0.95fr; gap: 48px; }
+            .ld-home-copy { text-align: left; }
+            .ld-hero { margin: 0; }
+            .ld-hero p { margin: 0 0 30px; }
+            .ld-hero-actions { justify-content: flex-start; }
+            .ld-countdown-wrap { margin: 0; max-width: 440px; }
+        }
+        @media (max-width: 839px) {
+            .ld-hero-actions .ld-hero-dup { display: none; }
+        }
+        @media (max-width: 700px) {
+            .ld-nav-inner { flex-wrap: wrap; justify-content: center; padding: 14px 16px; gap: 14px; }
+            .ld-wrap { padding: 30px 22px 176px; }
+            .ld-nav-btn { padding: 8px 14px; font-size: 0.8rem; }
+            .ld-hero-actions { flex-direction: column; align-items: stretch; }
+            .ld-hero-actions a { width: 100%; }
+            .ld-countdown { gap: 10px; }
+            .ld-cd-box { padding: 12px 4px; border-radius: 16px; }
+            .ld-cd-val { font-size: 1.15rem; }
+            .ld-device { padding: 20px; border-radius: 28px; }
+            .ld-grades { gap: 14px; }
+            .ld-grade { padding: 22px 8px; border-radius: 22px; }
+            .ld-grade b { font-size: 1rem; }
+            .ld-grade span { font-size: 0.74rem; }
+            .ld-term { grid-template-columns: 1fr 1fr; border-radius: 24px; }
+            .ld-plan { padding: 28px 22px 24px; border-radius: 28px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .ld-panel.ld-panel-on, .ld-kicker i { animation: none; }
+            .ld-page *, .ld-page *::before, .ld-page *::after { transition-duration: 0.01ms !important; }
         }
     </style>
     <div class="ld-page">
-        <div class="ld-orb ld-orb-a"></div>
-        <div class="ld-orb ld-orb-b"></div>
         <header class="ld-nav">
             <div class="ld-nav-inner">
                 <button type="button" class="ld-brand" data-ld="home">
@@ -4486,140 +5108,148 @@ body.volunteer-role .vol-report-link { display: block !important; }
                     <span class="ld-brand-mark">R</span>
                     <b>REED</b>
                 </button>
-                <div class="ld-top">
+                <nav class="ld-top" aria-label="Primary navigation">
                     <button type="button" class="ld-nav-btn ld-nav-on" data-ld="home">Home</button>
                     <button type="button" class="ld-nav-btn" data-ld="app">App</button>
                     <button type="button" class="ld-nav-btn" data-ld="price">Price</button>
                     <button type="button" class="ld-nav-btn" data-ld="start">Start</button>
-                </div>
-                <a class="ld-nav-cta" href="https://t.me/reededucation_bot">Open App</a>
+                </nav>
+                <a class="ld-nav-cta" href="https://reed-v0z7.onrender.com/v1/app-release/download">Download APK</a>
             </div>
         </header>
         <div class="ld-wrap">
 
-            <div id="ld-panel-home" class="ld-panel ld-panel-on" style="text-align:center;">
-            <div class="ld-hero">
-                <div class="ld-kicker"><i></i> Grade 10 · 11 · 12</div>
-                <h1>Road to The <em>Whole Myanmar</em></h1>
-                <p>Objective quizzes for Grade 10, 11, and 12. MCQ, true or false, fill-blank, and 1-mark — by chapter.</p>
-                <div class="ld-hero-actions">
-                    <a href="https://t.me/reededucation_bot" class="ld-btn ld-btn-primary">Open in Telegram</a>
-                    <a href="#price" class="ld-btn ld-btn-secondary" id="ld-jump-price">See plans</a>
-                </div>
-            </div>
-
-            <div class="ld-countdown-wrap">
-                <div class="ld-countdown-label">Exam countdown</div>
-                <div class="ld-countdown">
-                    <div class="ld-cd-box"><div class="ld-cd-val" id="ld-d">00</div><div class="ld-cd-lbl">Days</div></div>
-                    <div class="ld-cd-box"><div class="ld-cd-val" id="ld-h">00</div><div class="ld-cd-lbl">Hrs</div></div>
-                    <div class="ld-cd-box"><div class="ld-cd-val" id="ld-m">00</div><div class="ld-cd-lbl">Mins</div></div>
-                    <div class="ld-cd-box"><div class="ld-cd-val" id="ld-s">00</div><div class="ld-cd-lbl">Secs</div></div>
-                </div>
-            </div>
-
-            <div class="ld-stage">
-                <div class="ld-stage-glow"></div>
-                <div class="ld-types">
-                    <div class="ld-device">
-                        <div class="ld-kind">
-                            <button type="button" class="ld-kind-btn ld-kind-on" data-kind="mcq">MCQ</button>
-                            <button type="button" class="ld-kind-btn" data-kind="tf">T/F</button>
-                            <button type="button" class="ld-kind-btn" data-kind="blank">Blank</button>
+            <div id="ld-panel-home" class="ld-panel ld-panel-on">
+                <div class="ld-home-grid">
+                    <div class="ld-home-copy">
+                        <div class="ld-hero">
+                            <div class="ld-kicker"><i></i> Grade 10 · 11 · 12</div>
+                            <h1>Road to The <em>Whole Myanmar</em></h1>
+                            <p>Objective quizzes for Grade 10, 11, and 12. MCQ, true or false, fill-blank, and 1-mark — by chapter.</p>
+                            <div class="ld-hero-actions">
+                                <a href="https://reed-v0z7.onrender.com/v1/app-release/download" class="ld-btn ld-btn-primary ld-hero-dup">Download Android APK</a>
+                                <a href="https://t.me/reededucation_bot" class="ld-btn ld-btn-secondary ld-hero-dup">Open in Telegram</a>
+                                <a href="#price" class="ld-btn ld-btn-secondary" id="ld-jump-price">See plans</a>
+                            </div>
                         </div>
-                        <div class="ld-qstack" id="ld-stack"></div>
+
+                        <div class="ld-countdown-wrap">
+                            <div class="ld-countdown-label">Exam countdown</div>
+                            <div class="ld-countdown">
+                                <div class="ld-cd-box"><div class="ld-cd-val" id="ld-d">00</div><div class="ld-cd-lbl">Days</div></div>
+                                <div class="ld-cd-box"><div class="ld-cd-val" id="ld-h">00</div><div class="ld-cd-lbl">Hrs</div></div>
+                                <div class="ld-cd-box"><div class="ld-cd-val" id="ld-m">00</div><div class="ld-cd-lbl">Mins</div></div>
+                                <div class="ld-cd-box"><div class="ld-cd-val" id="ld-s">00</div><div class="ld-cd-lbl">Secs</div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ld-stage">
+                        <div class="ld-device">
+                            <div class="ld-device-bar">
+                                <div class="ld-device-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                                <span>REED · Live Preview</span>
+                            </div>
+                            <div class="ld-kind">
+                                <button type="button" class="ld-kind-btn ld-kind-on" data-kind="mcq">MCQ</button>
+                                <button type="button" class="ld-kind-btn" data-kind="tf">T/F</button>
+                                <button type="button" class="ld-kind-btn" data-kind="blank">Blank</button>
+                            </div>
+                            <div class="ld-qstack" id="ld-stack"></div>
+                        </div>
                     </div>
                 </div>
-            </div>
             </div>
 
             <div id="ld-panel-app" class="ld-panel">
-            <div class="ld-section">
-                <h2>Objective practice</h2>
-                <p class="ld-note">The app is for answering questions. Pick a chapter and practice until it sticks.</p>
-                <div class="ld-tabs">
-                    <div class="ld-tab"><div class="ld-tab-ico">✅</div><div><b>MCQ</b><span>Choose the right option. Instant mark.</span></div></div>
-                    <div class="ld-tab"><div class="ld-tab-ico">☑</div><div><b>True or false</b><span>Short items. Fast rounds.</span></div></div>
-                    <div class="ld-tab"><div class="ld-tab-ico">✏️</div><div><b>Fill-blank</b><span>Type the missing word or number.</span></div></div>
-                    <div class="ld-tab"><div class="ld-tab-ico">1</div><div><b>1-mark</b><span>Exam-style short answers, including maths.</span></div></div>
+                <div class="ld-section">
+                    <h2>Objective practice</h2>
+                    <p class="ld-note">The app is for answering questions. Pick a chapter and practice until it sticks.</p>
+                    <div class="ld-tabs">
+                        <div class="ld-tab"><div class="ld-tab-ico" aria-hidden="true">✅</div><div><b>MCQ</b><span>Choose the right option. Instant mark.</span></div></div>
+                        <div class="ld-tab"><div class="ld-tab-ico" aria-hidden="true">☑</div><div><b>True or false</b><span>Short items. Fast rounds.</span></div></div>
+                        <div class="ld-tab"><div class="ld-tab-ico" aria-hidden="true">✏️</div><div><b>Fill-blank</b><span>Type the missing word or number.</span></div></div>
+                        <div class="ld-tab"><div class="ld-tab-ico" aria-hidden="true">1</div><div><b>1-mark</b><span>Exam-style short answers, including maths.</span></div></div>
+                    </div>
                 </div>
-            </div>
-            <div class="ld-section">
-                <h2>Grades</h2>
-                <p class="ld-note">Pick 10, 11, or 12. Quizzes stay on that grade.</p>
-                <div class="ld-grades">
-                    <div class="ld-grade"><b>Grade 10</b><span>Chapter quizzes</span></div>
-                    <div class="ld-grade"><b>Grade 11</b><span>Chapter quizzes</span></div>
-                    <div class="ld-grade"><b>Grade 12</b><span>Chapters plus old papers</span></div>
+                <div class="ld-section">
+                    <h2>Grades</h2>
+                    <p class="ld-note">Pick 10, 11, or 12. Quizzes stay on that grade.</p>
+                    <div class="ld-grades">
+                        <div class="ld-grade"><b>Grade 10</b><span>Chapter quizzes</span></div>
+                        <div class="ld-grade"><b>Grade 11</b><span>Chapter quizzes</span></div>
+                        <div class="ld-grade"><b>Grade 12</b><span>Chapters plus old papers</span></div>
+                    </div>
                 </div>
-            </div>
-            <div class="ld-section">
-                <h2>Subjects</h2>
-                <p class="ld-note">All subjects in one pack. Biology or Economics is the sixth.</p>
-                <div class="ld-subjects">
-                    <div class="ld-sub"><span class="ld-book ld-sub-ico" aria-hidden="true"></span> Myanmar</div>
-                    <div class="ld-sub"><span class="ld-book ld-sub-ico" aria-hidden="true"></span> English</div>
-                    <div class="ld-sub"><span class="ld-book ld-sub-ico" aria-hidden="true"></span> Maths</div>
-                    <div class="ld-sub"><span class="ld-book ld-sub-ico" aria-hidden="true"></span> Physics</div>
-                    <div class="ld-sub"><span class="ld-book ld-sub-ico" aria-hidden="true"></span> Chemistry</div>
-                    <div class="ld-sub"><span class="ld-book ld-sub-ico" aria-hidden="true"></span> Biology</div>
-                    <div class="ld-sub"><span class="ld-book ld-sub-ico" aria-hidden="true"></span> Economics</div>
+                <div class="ld-section">
+                    <h2>Subjects</h2>
+                    <p class="ld-note">All subjects in one pack. Biology or Economics is the sixth.</p>
+                    <div class="ld-subjects">
+                        <div class="ld-sub"><span class="ld-sub-socket" aria-hidden="true"><span class="ld-book ld-sub-ico"></span></span> Myanmar</div>
+                        <div class="ld-sub"><span class="ld-sub-socket" aria-hidden="true"><span class="ld-book ld-sub-ico"></span></span> English</div>
+                        <div class="ld-sub"><span class="ld-sub-socket" aria-hidden="true"><span class="ld-book ld-sub-ico"></span></span> Maths</div>
+                        <div class="ld-sub"><span class="ld-sub-socket" aria-hidden="true"><span class="ld-book ld-sub-ico"></span></span> Physics</div>
+                        <div class="ld-sub"><span class="ld-sub-socket" aria-hidden="true"><span class="ld-book ld-sub-ico"></span></span> Chemistry</div>
+                        <div class="ld-sub"><span class="ld-sub-socket" aria-hidden="true"><span class="ld-book ld-sub-ico"></span></span> Biology</div>
+                        <div class="ld-sub"><span class="ld-sub-socket" aria-hidden="true"><span class="ld-book ld-sub-ico"></span></span> Economics</div>
+                    </div>
                 </div>
-            </div>
             </div>
 
             <div id="ld-panel-price" class="ld-panel">
-            <h2 style="color:#F0B90B;font-size:1.2rem;margin:0 0 8px;text-align:center;">Price</h2>
-            <p class="ld-note">All subjects, one pack. Pick a grade and a plan.</p>
-            <p class="ld-note" style="color:#F0B90B;font-weight:700;">Weekly timetable made by AI is included.</p>
-            <div class="ld-grade-pick">
-                <button type="button" class="ld-grade-btn ld-grade-on" data-grade="10">Grade 10</button>
-                <button type="button" class="ld-grade-btn" data-grade="11">Grade 11</button>
-                <button type="button" class="ld-grade-btn" data-grade="12">Grade 12</button>
-            </div>
-            <div class="ld-term">
-                <button type="button" class="ld-term-btn ld-term-on" data-term="1">1 month</button>
-                <button type="button" class="ld-term-btn" data-term="3">3 months</button>
-                <button type="button" class="ld-term-btn" data-term="6">6 months</button>
-                <button type="button" class="ld-term-btn ld-term-exam" data-term="13">13 months</button>
-            </div>
-            <div class="ld-plans">
-                <article class="ld-plan ld-plan-popular">
-                    <div class="ld-plan-head">
-                        <span class="ld-plan-badge">All subjects</span>
-                        <span class="ld-plan-popular-tag">One pack</span>
-                    </div>
-                    <p class="ld-plan-hook" id="ld-pack-hook">Grade 10 · full pack</p>
-                    <div class="ld-plan-price"><span id="ld-pack-amt">9,500</span> <small>Ks</small></div>
-                    <div class="ld-plan-bill" id="ld-pack-bill">1 month · billed once</div>
-                    <p class="ld-plan-desc" id="ld-pack-desc">Grade 10 · Bio or Eco as the sixth.</p>
-                    <ul class="ld-plan-feat" id="ld-pack-feat"></ul>
-                    <a class="ld-plan-cta" href="https://t.me/minaphayarkot" target="_blank" rel="noopener">Unlock all subjects</a>
-                </article>
-            </div>
-            <p class="ld-note" style="margin-top:16px;margin-bottom:0;">Message <a href="https://t.me/minaphayarkot" target="_blank" rel="noopener" style="color:#F0B90B;text-decoration:none;">@minaphayarkot</a> with your Telegram ID, grade, and plan.</p>
+                <h2 class="ld-price-heading">Price</h2>
+                <p class="ld-note">All subjects, one pack. Pick a grade and a plan.</p>
+                <p class="ld-note ld-note-gold">Weekly timetable made by AI is included.</p>
+                <div class="ld-grade-pick">
+                    <button type="button" class="ld-grade-btn ld-grade-on" data-grade="10">Grade 10</button>
+                    <button type="button" class="ld-grade-btn" data-grade="11">Grade 11</button>
+                    <button type="button" class="ld-grade-btn" data-grade="12">Grade 12</button>
+                </div>
+                <div class="ld-term">
+                    <button type="button" class="ld-term-btn ld-term-on" data-term="1">1 month</button>
+                    <button type="button" class="ld-term-btn" data-term="3">3 months</button>
+                    <button type="button" class="ld-term-btn" data-term="6">6 months</button>
+                    <button type="button" class="ld-term-btn ld-term-exam" data-term="13">13 months</button>
+                </div>
+                <div class="ld-plans">
+                    <article class="ld-plan ld-plan-popular">
+                        <div class="ld-plan-head">
+                            <span class="ld-plan-badge">All subjects</span>
+                            <span class="ld-plan-popular-tag">One pack</span>
+                        </div>
+                        <p class="ld-plan-hook" id="ld-pack-hook">Grade 10 · full pack</p>
+                        <div class="ld-plan-well">
+                            <div class="ld-plan-price"><span id="ld-pack-amt">9,500</span> <small>Ks</small></div>
+                            <div class="ld-plan-bill" id="ld-pack-bill">1 month · billed once</div>
+                        </div>
+                        <p class="ld-plan-desc" id="ld-pack-desc">Grade 10 · Bio or Eco as the sixth.</p>
+                        <ul class="ld-plan-feat" id="ld-pack-feat"></ul>
+                        <a class="ld-plan-cta" href="https://t.me/minaphayarkot" target="_blank" rel="noopener">Unlock all subjects</a>
+                    </article>
+                </div>
+                <p class="ld-note ld-price-foot">Message <a href="https://t.me/minaphayarkot" target="_blank" rel="noopener">@minaphayarkot</a> with your Telegram ID, grade, and plan.</p>
             </div>
 
             <div id="ld-panel-start" class="ld-panel">
-            <div class="ld-section">
-                <h2>How to Start</h2>
-                <div class="ld-steps">
-                    <div class="ld-step"><div class="ld-step-num">1</div><div class="ld-step-text"><b>Open in Telegram</b>This site is a preview. Practice runs inside @reededucation_bot</div></div>
-                    <div class="ld-step"><div class="ld-step-num">2</div><div class="ld-step-text"><b>Pick Grade 10, 11, or 12</b>Then open a chapter and answer</div></div>
-                    <div class="ld-step"><div class="ld-step-num">3</div><div class="ld-step-text"><b>Buy if you want full quizzes</b>All-subjects pack — @minaphayarkot</div></div>
+                <div class="ld-section">
+                    <h2>How to Start</h2>
+                    <div class="ld-steps">
+                        <div class="ld-step"><div class="ld-step-socket"><div class="ld-step-num">1</div></div><div class="ld-step-text"><b>Install the Android APK or open Telegram</b>Download the Android APK directly, or practice inside <a href="https://t.me/reededucation_bot" style="color:#F0B90B;text-decoration:none;font-weight:600;">@reededucation_bot</a> on Telegram.</div></div>
+                        <div class="ld-step"><div class="ld-step-socket"><div class="ld-step-num">2</div></div><div class="ld-step-text"><b>Pick Grade 10, 11, or 12</b>Then open a chapter and answer</div></div>
+                        <div class="ld-step"><div class="ld-step-socket"><div class="ld-step-num">3</div></div><div class="ld-step-text"><b>Buy if you want full quizzes</b>All-subjects pack — @minaphayarkot</div></div>
+                    </div>
                 </div>
-            </div>
             </div>
 
             <div class="ld-footer">
-                <p>Need help? Contact <a href="https://t.me/minaphayarkot" target="_blank" rel="noopener">@minaphayarkot</a></p>
+                <p>Need help? Contact <a href="https://t.me/minaphayarkot" target="_blank" rel="noopener">@minaphayarkot</a> · <a href="https://t.me/REED_education" target="_blank" rel="noopener">Join Telegram Channel</a></p>
                 <p style="margin-top:6px;">© 2026 REED Education</p>
             </div>
         </div>
 
         <div class="ld-cta">
-            <a href="https://t.me/reededucation_bot" class="ld-btn ld-btn-primary">Open App in Telegram</a>
-            <a href="https://t.me/REED_education" class="ld-btn ld-btn-secondary">Join Telegram Channel</a>
+            <a href="https://reed-v0z7.onrender.com/v1/app-release/download" class="ld-btn ld-btn-primary">Download Android APK</a>
+            <a href="https://t.me/reededucation_bot" class="ld-btn ld-btn-secondary">Open in Telegram</a>
         </div>
     </div>
     `;
@@ -9624,11 +10254,12 @@ function loadThemeCSS(themeId) {
 }
 
 function ensureNoGlowCSS() {
+    if (document.documentElement.getAttribute('data-reed-shell') === 'web') return;
     let s = document.getElementById('perf-no-glow');
     if (!s) {
         s = document.createElement('style');
         s.id = 'perf-no-glow';
-        s.textContent = 'html body :is(#exam-countdown,[id],[class],*),html body[data-theme] :is(#exam-countdown,[id],[class],*){box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important}.ld-glow-bg{display:none!important}';
+        s.textContent = 'html:not([data-reed-shell="web"]) body :is(#exam-countdown,[id],[class],*),html:not([data-reed-shell="web"]) body[data-theme] :is(#exam-countdown,[id],[class],*){box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important}.ld-glow-bg{display:none!important}';
     }
     document.head.appendChild(s);
 }
