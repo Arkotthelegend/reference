@@ -5144,6 +5144,190 @@ html:not([data-reed-shell="web"]) :is(.ld-glow-bg, .ld-logo, .ld-logo-fallback, 
             box-shadow: 0 -8px 20px rgba(13, 20, 32, 0.65);
         }
 
+        /* ===== Background depth system =====
+           Static CSS-only layers: layered navy gradient, fine grain,
+           soft ambient lava light and faint technical patterns.
+           Everything is decorative (pointer-events: none) and sits
+           behind the existing content, so layout, spacing, typography
+           and component styling stay exactly as they are. */
+        .ld-page {
+            background:
+                radial-gradient(120% 72% at 50% -6%, #22324C 0%, rgba(34, 50, 76, 0) 58%),
+                linear-gradient(180deg, #1C2940 0%, #1B273B 34%, #192437 68%, #172132 100%);
+        }
+        /* Fine film grain over the navy base (inline SVG, no extra requests) */
+        .ld-page::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-size: 180px 180px;
+            opacity: 0.05;
+        }
+
+        /* Panel shells: decorative layers render above the page base, behind content.
+           Every light below is a no-repeat, fixed-size tile filled with a
+           closest-side radial, so it reaches zero opacity at its own tile
+           edges — no layer ever ends mid-glow, so no seams or bands appear. */
+        .ld-panel { position: relative; isolation: isolate; }
+        .ld-panel::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: -60px;
+            height: 560px;
+            z-index: -1;
+            pointer-events: none;
+            background-repeat: no-repeat;
+            background-image: radial-gradient(closest-side, rgba(86, 120, 170, 0.24) 0%, rgba(70, 104, 150, 0.07) 48%, transparent 100%);
+            background-size: min(820px, 100%) 480px;
+            background-position: center top;
+        }
+        #ld-panel-home::before { display: none; }
+
+        /* Home: ambient light behind the hero copy and the live preview */
+        .ld-home-grid {
+            position: relative;
+            isolation: isolate;
+        }
+        .ld-home-grid::before {
+            /* faint technical grid, fading to nothing inside its own box */
+            content: '';
+            position: absolute;
+            inset: -40px 0;
+            z-index: -1;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(148, 180, 224, 0.07) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 180, 224, 0.07) 1px, transparent 1px);
+            background-size: 46px 46px;
+            background-position: right 24px top 0;
+            -webkit-mask-image: radial-gradient(closest-side at 72% 46%, #000 0%, rgba(0, 0, 0, 0.45) 44%, transparent 100%);
+            mask-image: radial-gradient(closest-side at 72% 46%, #000 0%, rgba(0, 0, 0, 0.45) 44%, transparent 100%);
+        }
+        .ld-home-grid::after {
+            /* lava-yellow wash on the preview side + cool steel light on the copy side */
+            content: '';
+            position: absolute;
+            inset: -40px 0 -30px;
+            z-index: -1;
+            pointer-events: none;
+            background-repeat: no-repeat;
+            background-image:
+                radial-gradient(closest-side, rgba(240, 185, 11, 0.13) 0%, rgba(240, 185, 11, 0.05) 46%, transparent 100%),
+                radial-gradient(closest-side, rgba(86, 120, 170, 0.19) 0%, rgba(86, 120, 170, 0.06) 52%, transparent 100%);
+            background-size: min(560px, 100%) 560px, min(520px, 100%) 440px;
+            background-position: right 0 top 40px, left 0 top 0;
+        }
+        .ld-stage { isolation: isolate; }
+        .ld-stage::before {
+            /* focused warm halo directly behind the quiz preview slab */
+            content: '';
+            position: absolute;
+            inset: -12% -9%;
+            z-index: -1;
+            pointer-events: none;
+            background: radial-gradient(closest-side, rgba(240, 185, 11, 0.17) 0%, rgba(240, 185, 11, 0.06) 48%, transparent 76%);
+        }
+
+        /* Home: layered recess behind the free-for-everyone band */
+        .ld-free {
+            position: relative;
+            isolation: isolate;
+        }
+        .ld-free::before {
+            /* soft recessed band: fades out at the top, bottom and both sides */
+            content: '';
+            position: absolute;
+            inset: -10px 0 -22px;
+            z-index: -1;
+            pointer-events: none;
+            background:
+                radial-gradient(56% 60% at 50% 50%, rgba(70, 104, 150, 0.15) 0%, rgba(70, 104, 150, 0.04) 50%, transparent 74%),
+                linear-gradient(180deg, rgba(11, 17, 28, 0) 0%, rgba(11, 17, 28, 0.26) 30%, rgba(11, 17, 28, 0.24) 68%, rgba(11, 17, 28, 0) 100%);
+            -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+        }
+
+        /* Premium: warm lava light behind the heading + faint dot matrix in the top corner */
+        #ld-panel-price::before {
+            height: 560px;
+            background-image:
+                radial-gradient(closest-side, rgba(240, 185, 11, 0.13) 0%, rgba(240, 185, 11, 0.045) 48%, transparent 100%),
+                radial-gradient(closest-side, rgba(86, 120, 170, 0.22) 0%, rgba(86, 120, 170, 0.06) 50%, transparent 100%);
+            background-size: min(860px, 100%) 500px, min(620px, 100%) 460px;
+            background-position: center top, right 20px top 10px;
+        }
+        #ld-panel-price::after {
+            content: '';
+            position: absolute;
+            top: -36px;
+            right: 0;
+            width: 270px;
+            height: 270px;
+            z-index: -1;
+            pointer-events: none;
+            background-image: radial-gradient(rgba(226, 232, 240, 0.17) 1px, transparent 1.4px);
+            background-size: 20px 20px;
+            -webkit-mask-image: radial-gradient(closest-side, #000 0%, transparent 100%);
+            mask-image: radial-gradient(closest-side, #000 0%, transparent 100%);
+            opacity: 0.55;
+        }
+
+        /* Start: soft steel light behind the steps */
+        #ld-panel-start::before {
+            height: 520px;
+            background-image:
+                radial-gradient(closest-side, rgba(86, 120, 170, 0.26) 0%, rgba(70, 104, 150, 0.07) 50%, transparent 100%),
+                radial-gradient(closest-side, rgba(240, 185, 11, 0.09) 0%, rgba(240, 185, 11, 0.03) 50%, transparent 100%);
+            background-size: min(820px, 100%) 480px, min(460px, 100%) 420px;
+            background-position: center top, left 10px top 20px;
+        }
+
+        /* Single-column layout (below 900px): recentre lights and the grid patch */
+        @media (max-width: 899px) {
+            .ld-home-grid::before {
+                inset: -14px 0 -10px;
+                background-size: 38px 38px;
+                background-position: center top;
+                -webkit-mask-image: radial-gradient(48% 10% at 50% 66%, #000 0%, rgba(0, 0, 0, 0.45) 48%, transparent 100%);
+                mask-image: radial-gradient(48% 10% at 50% 66%, #000 0%, rgba(0, 0, 0, 0.45) 48%, transparent 100%);
+            }
+            .ld-home-grid::after {
+                inset: -20px 0 0;
+                background-image:
+                    radial-gradient(closest-side, rgba(86, 120, 170, 0.20) 0%, rgba(86, 120, 170, 0.06) 55%, transparent 100%),
+                    radial-gradient(closest-side, rgba(240, 185, 11, 0.12) 0%, rgba(240, 185, 11, 0.04) 55%, transparent 100%);
+                background-size: min(720px, 100%) 420px, min(620px, 100%) 380px;
+                background-position: center top, center bottom;
+            }
+            .ld-stage::before { inset: -8% -4%; }
+            .ld-free::before { inset: 0 0 -14px; }
+            .ld-panel::before { top: -36px; height: 380px; background-size: min(620px, 100%) 340px; }
+            #ld-panel-price::before {
+                height: 420px;
+                background-size: min(560px, 100%) 380px, min(520px, 100%) 360px;
+                background-position: center top, center top;
+            }
+            #ld-panel-price::after { width: 200px; height: 200px; top: -22px; right: -4px; opacity: 0.5; }
+            #ld-panel-start::before {
+                height: 400px;
+                background-size: min(560px, 100%) 360px, min(380px, 100%) 320px;
+                background-position: center top, center top;
+            }
+        }
+
+        /* Sticky chrome picks up the same vertical light */
+        .ld-nav {
+            background: linear-gradient(180deg, rgba(31, 46, 69, 0.97) 0%, rgba(24, 35, 54, 0.96) 100%);
+        }
+        .ld-cta {
+            background: linear-gradient(180deg, rgba(24, 35, 54, 0.96) 0%, rgba(18, 27, 42, 0.98) 100%);
+        }
+
         /* Responsive breakpoints */
         @media (min-width: 700px) {
             .ld-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -5194,6 +5378,9 @@ html:not([data-reed-shell="web"]) :is(.ld-glow-bg, .ld-logo, .ld-logo-fallback, 
             .ld-includes { padding: 18px 14px; border-radius: 24px; }
             .ld-include-chip { padding: 10px 15px; font-size: 0.82rem; }
             .ld-plan { padding: 24px 20px 20px; border-radius: 26px; }
+
+            /* Fine grain is slightly tighter and lighter on small screens */
+            .ld-page::before { background-size: 150px 150px; opacity: 0.045; }
         }
         @media (prefers-reduced-motion: reduce) {
             .ld-panel.ld-panel-on, .ld-kicker i { animation: none; }
